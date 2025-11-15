@@ -1,0 +1,105 @@
+name: Auto-Commit & Push
+
+# Automatically commit and push changes on schedule
+# Useful for continuous development without manual git operations
+
+on:
+  schedule:
+    # Run every day at 00:00 UTC (8:00 AM KST)
+    - cron: '0 0 * * *'
+
+  # Manual trigger option
+  workflow_dispatch:
+    inputs:
+      commit_message:
+        description: 'Custom commit message'
+        required: false
+        default: 'Auto-commit: Development progress update'
+
+jobs:
+  auto-commit:
+    name: 🤖 Auto-Commit Development Changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git user
+        run: |
+          git config --global user.name "jamie-st9"
+          git config --global user.email "jamie-st9@users.noreply.github.com"
+
+      - name: Check for changes
+        id: check_changes
+        run: |
+          # Check if there are any uncommitted changes
+          if git status --porcelain | grep -q .; then
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+            echo "📝 Found uncommitted changes"
+          else
+            echo "has_changes=false" >> $GITHUB_OUTPUT
+            echo "✓ No changes to commit"
+          fi
+
+      - name: Commit changes
+        if: steps.check_changes.outputs.has_changes == 'true'
+        run: |
+          # Get list of modified files
+          MODIFIED_FILES=$(git status --porcelain | wc -l)
+
+          # Determine commit message
+          if [ "${{ github.event.inputs.commit_message }}" != "" ]; then
+            COMMIT_MESSAGE="${{ github.event.inputs.commit_message }}"
+          else
+            COMMIT_MESSAGE="Auto-commit: Development progress update ($(date +%Y-%m-%d\ %H:%M:%S))"
+          fi
+
+          # Stage all changes
+          git add -A
+
+          # Commit with message
+          git commit -m "$(cat <<'EOF'
+${{ github.event.inputs.commit_message || format('Auto-commit: Development progress update ({0})', github.event.repository.updated_at) }}
+
+Files changed: ${{ steps.check_changes.outputs.modified_count }}
+
+🤖 Generated with Claude Code
+Co-Authored-By: Claude <noreply@anthropic.com>
+EOF
+)"
+
+          echo "✅ Changes committed successfully"
+
+      - name: Push to repository
+        if: steps.check_changes.outputs.has_changes == 'true'
+        run: |
+          git push origin master
+          echo "✅ Changes pushed to GitHub"
+
+      - name: Create summary
+        if: steps.check_changes.outputs.has_changes == 'true'
+        run: |
+          echo "## 🤖 Auto-Commit Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "✅ Successfully committed and pushed changes" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Timestamp**: $(date)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Latest commits**:" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+          git log --oneline -5 >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+
+      - name: No changes notification
+        if: steps.check_changes.outputs.has_changes == 'false'
+        run: |
+          echo "## 🤖 Auto-Commit Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "✓ No changes to commit" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Timestamp**: $(date)" >> $GITHUB_STEP_SUMMARY
