@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@latest"],
+      "env": {
+        "CONTEXT7_SESSION_STORAGE": ".moai/sessions/",
+        "CONTEXT7_CACHE_SIZE": "1GB",
+        "CONTEXT7_SESSION_TTL": "30d"
+      }
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "c:\\Users\\jamie\\dev\\my-awesome-project"
+      ]
+    }
+  }
+}

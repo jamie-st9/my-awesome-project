@@ -1,0 +1,20 @@
+[project]
+name = "my-awesome-project"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.121.2",
+    "numpy>=2.3.4",
+    "pandas>=2.3.3",
+    "requests>=2.32.5",
+    "pygame>=2.6.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.18.2",
+    "pytest>=9.0.1",
+    "ruff>=0.14.5",
+]
